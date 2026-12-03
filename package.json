@@ -1,5 +1,5 @@
 {
-  "name": "office-leave-ai-agent",
+  "name": "employees-leave-ai-agent",
   "version": "1.1.0",
   "type": "module",
   "description": "AI Leave Assistant using Node.js, Express, Cohere Tool Use, and Nodemailer with HR Approval Loop",
