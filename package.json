@@ -1,0 +1,16 @@
+{
+  "name": "office-leave-ai-agent",
+  "version": "1.1.0",
+  "type": "module",
+  "description": "AI Leave Assistant using Node.js, Express, Cohere Tool Use, and Nodemailer with HR Approval Loop",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cohere-ai": "^7.14.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "nodemailer": "^6.9.14"
+  }
+}

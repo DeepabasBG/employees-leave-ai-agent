@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workplace Leave Assistant</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --bot-bubble: #f1f5f9;
+      --user-bubble: #2563eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text-main); display: flex; justify-content: center; height: 100vh; }
+
+    .app-container {
+      width: 100%;
+      max-width: 820px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .topbar {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+    }
+
+    .bot-identity { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 16px;
+    }
+    .bot-title h1 { font-size: 16px; font-weight: 600; }
+    .bot-title span { font-size: 12px; color: #16a34a; display: flex; align-items: center; gap: 5px; }
+    .dot { width: 7px; height: 7px; background: #16a34a; border-radius: 50%; display: inline-block; }
+
+    .balance-pills { display: flex; gap: 8px; }
+    .pill {
+      font-size: 12px; padding: 5px 10px; border-radius: 6px;
+      background: #f1f5f9; color: var(--text-main); font-weight: 500;
+      border: 1px solid var(--border);
+    }
+
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .msg-row { display: flex; flex-direction: column; max-width: 78%; }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.bot { align-self: flex-start; align-items: flex-start; }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .user .bubble { background: var(--user-bubble); color: #fff; border-bottom-right-radius: 4px; }
+    .bot .bubble { background: var(--bot-bubble); color: var(--text-main); border-bottom-left-radius: 4px; }
+
+    .confirm-card {
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      width: 100%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .confirm-card h4 { font-size: 13px; margin-bottom: 8px; color: var(--text-main); }
+    .confirm-grid { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6; }
+    .confirm-actions { display: flex; gap: 8px; }
+    .btn-confirm {
+      background: #16a34a; color: #fff; border: none; padding: 7px 14px;
+      border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .btn-cancel {
+      background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 7px 14px;
+      border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+
+    .status-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status-approved { background: #dcfce7; color: #166534; }
+    .status-rejected { background: #fee2e2; color: #991b1b; }
+
+    .quick-prompts {
+      padding: 10px 24px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--border);
+      background: #fafafa;
+    }
+    .chip {
+      font-size: 12px; padding: 6px 12px; border-radius: 99px;
+      border: 1px solid var(--border); background: #fff;
+      color: var(--text-muted); cursor: pointer; transition: all 0.15s;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+
+    .input-area {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      background: var(--surface);
+    }
+    input[type="text"] {
+      flex: 1; padding: 12px 16px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--primary); }
+    button.send-btn {
+      background: var(--primary); color: #fff; border: none;
+      padding: 0 20px; border-radius: 10px; font-weight: 600;
+      font-size: 14px; cursor: pointer;
+    }
+    button.send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .typing { font-size: 12px; color: var(--text-muted); font-style: italic; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="topbar">
+      <div class="bot-identity">
+        <div class="avatar">HR</div>
+        <div class="bot-title">
+          <h1>HR Leave Assistant</h1>
+          <span><i class="dot"></i> Online &bull; Arjun Sharma (EMP101)</span>
+        </div>
+      </div>
+      <div class="balance-pills" id="balancePills">
+        <div class="pill">CL: --</div>
+        <div class="pill">SL: --</div>
+        <div class="pill">EL: --</div>
+      </div>
+    </header>
+
+    <main class="chat-feed" id="chatFeed">
+      <div class="msg-row bot">
+        <div class="bubble">Hi Arjun! I can check your leave balance, look up 2026 holidays, explain company leave policies, or submit a leave application to HR for you. How can I help?</div>
+      </div>
+    </main>
+
+    <div class="quick-prompts">
+      <button class="chip" onclick="sendQuick('What is my current leave balance?')">Check my balance</button>
+      <button class="chip" onclick="sendQuick('Show upcoming holidays in December 2026')">Upcoming holidays</button>
+      <button class="chip" onclick="sendQuick('What is the policy for earned leave?')">Earned leave policy</button>
+      <button class="chip" onclick="sendQuick('Apply 2 days of casual leave on Dec 10 and Dec 11 for a family event')">Apply casual leave</button>
+    </div>
+
+    <form class="input-area" id="chatForm">
+      <input type="text" id="userInput" placeholder="Ask about leave policies, balances, or request time off..." required autocomplete="off" />
+      <button type="submit" class="send-btn" id="sendBtn">Send</button>
+    </form>
+  </div>
+
+  <script>
+    const sessionId = "sess-" + Math.random().toString(36).substring(2, 10);
+    const chatFeed = document.getElementById("chatFeed");
+    const chatForm = document.getElementById("chatForm");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    async function refreshBalances() {
+      try {
+        const res = await fetch("/api/balance");
+        const data = await res.json();
+        if (data.balances) {
+          document.getElementById("balancePills").innerHTML = `
+            <div class="pill">CL: ${data.balances.casual}</div>
+            <div class="pill">SL: ${data.balances.sick}</div>
+            <div class="pill">EL: ${data.balances.earned}</div>
+          `;
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    function appendMessage(role, text, uiAction = null) {
+      const row = document.createElement("div");
+      row.className = `msg-row ${role}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = text;
+      row.appendChild(bubble);
+
+      if (uiAction && uiAction.type === "CONFIRM_LEAVE") {
+        const d = uiAction.details;
+        const card = document.createElement("div");
+        card.className = "confirm-card";
+        card.innerHTML = `
+          <h4>Confirm Leave Application</h4>
+          <div class="confirm-grid">
+            <strong>Type:</strong> ${d.leaveType.toUpperCase()}<br>
+            <strong>Dates:</strong> ${d.startDate} to ${d.endDate} (${d.days} day(s))<br>
+            <strong>Reason:</strong> ${d.reason}
+          </div>
+          <div class="confirm-actions">
+            <button class="btn-confirm" onclick="handleDecision(this, 'Yes, confirm and apply this leave.')">Confirm & Submit</button>
+            <button class="btn-cancel" onclick="handleDecision(this, 'No, cancel this leave request.')">Cancel</button>
+          </div>
+        `;
+        row.appendChild(card);
+      }
+
+      if (uiAction && uiAction.type === "HR_DECISION") {
+        const rec = uiAction.record;
+        const badge = document.createElement("span");
+        const isApproved = rec.status === "APPROVED";
+        badge.className = `status-badge ${isApproved ? "status-approved" : "status-rejected"}`;
+        badge.textContent = `HR Decision (${rec.applicationId}): ${rec.status}`;
+        row.appendChild(badge);
+      }
+
+      chatFeed.appendChild(row);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+    }
+
+    function handleDecision(btn, replyText) {
+      const parent = btn.closest(".confirm-actions");
+      parent.innerHTML = `<span style="font-size:12px;color:#64748b;">Response sent</span>`;
+      submitMessage(replyText);
+    }
+
+    function sendQuick(text) {
+      submitMessage(text);
+    }
+
+    async function submitMessage(text) {
+      appendMessage("user", text);
+      userInput.value = "";
+      sendBtn.disabled = true;
+
+      const typingRow = document.createElement("div");
+      typingRow.className = "msg-row bot typing";
+      typingRow.textContent = "Assistant is checking records...";
+      chatFeed.appendChild(typingRow);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId, message: text })
+        });
+        const data = await res.json();
+        typingRow.remove();
+        appendMessage("bot", data.reply, data.uiAction);
+        refreshBalances();
+      } catch (err) {
+        typingRow.remove();
+        appendMessage("bot", "Network error. Please try again.");
+      } finally {
+        sendBtn.disabled = false;
+        userInput.focus();
+      }
+    }
+
+    // Poll every 3s for HR approve/reject notifications
+    setInterval(async () => {
+      try {
+        const res = await fetch(`/api/notifications?sessionId=${encodeURIComponent(sessionId)}`);
+        const data = await res.json();
+        if (Array.isArray(data.notifications) && data.notifications.length > 0) {
+          data.notifications.forEach((n) => appendMessage("bot", n.reply, n.uiAction));
+          refreshBalances();
+        }
+      } catch (e) {
+        // Ignore transient poll errors
+      }
+    }, 3000);
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = userInput.value.trim();
+      if (text) submitMessage(text);
+    });
+
+    refreshBalances();
+  </script>
+</body>
+</html>
